@@ -1,0 +1,6 @@
+{
+  "name": "Tveezal — Digital Product & Innovation Studio",
+  "description": "Official hub for Tveezal mobile applications, free client-side web utilities, productivity software, and digital ventures including Tveezal Save.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
