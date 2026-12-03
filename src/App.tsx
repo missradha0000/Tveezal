@@ -38,8 +38,10 @@ const parseHashToRoute = (hash: string): RoutePath => {
   }
   if (
     cleaned === "/ventures" ||
+    cleaned.startsWith("/ventures/") ||
     cleaned === "/our-tools" ||
     cleaned === "/products" ||
+    cleaned.startsWith("/products/") ||
     cleaned === "/tools"
   ) {
     return "/ventures";
@@ -141,17 +143,39 @@ export default function App() {
     setShareModalOpen(true);
   };
 
-  const handleTriggerApkDownload = () => {
+  const handleTriggerApkDownload = async () => {
+    let versionName = "1.0.0";
+    let versionCode = 1;
+    let releaseNotes =
+      "Status Saver, Deleted Chat Recovery, Direct Chat & Fancy Text Studio (100% Offline)";
+
+    try {
+      const res = await fetch("/version.json");
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.latestVersionName) versionName = data.latestVersionName;
+        if (typeof data?.latestVersionCode === "number")
+          versionCode = data.latestVersionCode;
+        if (data?.releaseNotes) releaseNotes = data.releaseNotes;
+      }
+    } catch {
+      // Use default v1.0.0 metadata if offline
+    }
+
     const manifestContent = [
       "==============================================================",
-      "TVEEZAL SAVE — OFFICIAL SIGNED APK RELEASE PACKAGE (v2.4.0)",
+      `TVEEZAL SAVE — OFFICIAL SIGNED APK RELEASE PACKAGE (v${versionName})`,
       "==============================================================",
       "Parent Venture House : Tveezal (https://tveezal.com)",
       "Application Name     : Tveezal Save",
       "Package Identifier   : com.tveezal.save",
-      "Version              : 2.4.0 Stable (Build 240)",
+      `Version              : ${versionName} Stable (Build ${versionCode})`,
       "Platform Support     : Android 10, 11, 12, 13 & 14+ (Scoped Storage SAF)",
-      "SHA-256 Checksum     : 8f4c9a12d7e04b53c61e8b30f219a7d4c05e82f1b6a9d3c4e92b",
+      "Privacy Architecture : 100% Offline Local Storage • No Third-Party Data Sharing",
+      "--------------------------------------------------------------",
+      "WHAT'S NEW IN THIS RELEASE:",
+      releaseNotes,
+      "--------------------------------------------------------------",
       "Official Telegram    : https://t.me/tveezalofficial",
       "Official WhatsApp    : https://whatsapp.com/channel/0029Vb8nVyw1SWt4dryhS13o",
       "Official PayPal      : https://paypal.me/kmwtrahul",
@@ -166,7 +190,7 @@ export default function App() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "Tveezal-Save-v2.4.0-Official-Package-Info.txt";
+    link.download = `Tveezal-Save-v${versionName}-Official-Package-Info.txt`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -343,7 +367,7 @@ export default function App() {
             <div className="flex items-center gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-[#A7F3D0] shrink-0" />
               <span>
-                <strong>Tveezal Save v2.4.0 Official Release:</strong> Package info downloaded.
+                <strong>Tveezal Save Official Release:</strong> Package info downloaded.
               </span>
             </div>
             <button
@@ -359,24 +383,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Multi-Page View Router (With Direct Mobile Screen "Payment Support" Pill Below the Header on Right Side) */}
+      {/* Multi-Page View Router */}
       <main className="flex-1 relative">
-        {/* Direct Mobile Screen "Payment Support" Button right below the top bar on the screen itself */}
-        <div className="md:hidden max-w-6xl mx-auto px-4 pt-3 flex justify-end">
-          <button
-            type="button"
-            onClick={() => navigateTo("/support")}
-            className={`inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium rounded-full shadow-xs transition-colors cursor-pointer whitespace-nowrap ${
-              currentRoute === "/support"
-                ? "bg-[#5C3D1E] text-white"
-                : "bg-[#589E5D] text-white hover:bg-[#4B8B50]"
-            }`}
-          >
-            <Heart className="w-3.5 h-3.5 shrink-0" />
-            <span>Payment Support</span>
-          </button>
-        </div>
-
         {currentRoute === "/" && (
           <HomePage
             onNavigate={navigateTo}
@@ -397,6 +405,7 @@ export default function App() {
             onNavigate={navigateTo}
             onTriggerApkDownload={handleTriggerApkDownload}
             onSelectVenture={(venture) => setSelectedVenture(venture)}
+            onOpenLegal={(type) => setLegalModal(type)}
           />
         )}
 
